@@ -1,7 +1,7 @@
 /*
  * main.c
- * Entry point del motore RPG 2D/2.5D stile Pokemon SoulSilver + Editor Nuklear integrato.
- * Milestone 0: Finestra SDL3 1280x720, OpenGL 3.3 Core, loop a 60 FPS e switch F1 Game/Editor.
+ * Entry point del motore RPG 2.5D stile Pokemon SoulSilver + Map Editor Nuklear integrato.
+ * Milestone 1: Scena 2.5D con tile 16x16, rilievi 3D, billboard e Map Editor interattivo (F1).
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -14,7 +14,7 @@
 #include "engine/engine.h"
 #include "game/game.h"
 
-#define WINDOW_TITLE       "Pokemon SoulSilver Engine (C11 | SDL3 | OpenGL 3.3)"
+#define WINDOW_TITLE       "Pokemon SoulSilver Engine 2.5D (C11 | SDL3 | OpenGL 3.3)"
 #define WINDOW_INIT_WIDTH  1280
 #define WINDOW_INIT_HEIGHT 720
 #define TARGET_FPS         60
@@ -37,9 +37,13 @@ int main(int argc, char *argv[])
     }
 
     GameState game;
-    game_init(&game, &engine);
+    if (!game_init(&game, &engine)) {
+        editor_shutdown(&editor);
+        engine_shutdown(&engine);
+        return EXIT_FAILURE;
+    }
 
-    SDL_Log("[Main] Avvio completato (%dx%d @ %d FPS). Premi F1 per aprire/chiudere l'Editor.",
+    SDL_Log("[Main] Scena 2.5D pronta (%dx%d @ %d FPS). Premi F1 per aprire il Map Editor.",
             engine.window_width, engine.window_height, TARGET_FPS);
 
     float    fps_accum_time = 0.0f;
@@ -73,14 +77,16 @@ int main(int argc, char *argv[])
             engine_toggle_mode(&engine);
         }
 
-        /* 3. Update del gioco attivo in GAME_MODE */
+        /* 3. Update logico: gioco in GAME_MODE, Map Editor + raycasting in EDITOR_MODE */
         if (engine.mode == ENGINE_MODE_GAME) {
             game_update(&game, &engine);
+        } else {
+            editor_update(&editor, &engine, &game);
         }
 
-        /* 4. Rendering: scena 2D nella viewport + overlay Nuklear se in EDITOR_MODE */
+        /* 4. Rendering: mondo 2.5D nella viewport + overlay Nuklear se in EDITOR_MODE */
         game_render(&game, &engine);
-        editor_render(&editor, &engine, &game);
+        editor_render(&editor, &engine);
 
         SDL_GL_SwapWindow(engine.window);
         engine.frame_count += 1u;
@@ -105,6 +111,7 @@ int main(int argc, char *argv[])
         }
     }
 
+    game_shutdown(&game);
     editor_shutdown(&editor);
     engine_shutdown(&engine);
     return EXIT_SUCCESS;

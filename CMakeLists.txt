@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(PokemonSoulSilverEngine
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "Motore RPG 2D/2.5D stile Pokemon SoulSilver + Editor Nuklear in C11"
     LANGUAGES C
 )
@@ -82,14 +82,18 @@ if(UNIX)
 endif()
 
 # ------------------------------------------------------------------------------
-# 3. Eseguibile principale del Motore + Editor Integrato
+# 3. Eseguibile principale del Motore 2.5D + Map Editor Integrato
 # ------------------------------------------------------------------------------
 add_executable(pokemon_engine
     src/main.c
     src/engine/engine.c
+    src/engine/math3d.c
+    src/engine/camera.c
     src/engine/renderer.c
     src/engine/input.c
     src/editor/editor.c
+    src/game/tileset.c
+    src/game/tilemap.c
     src/game/game.c
 )
 
